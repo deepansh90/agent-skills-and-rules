@@ -1,0 +1,38 @@
+# Daily security audit. Copy to .github/workflows/security-audit.yml in any repository,
+# together with repo_audit.py at skills/repo-security-audit/ (or change AUDIT_SCRIPT).
+name: security-audit
+
+on:
+  schedule:
+    - cron: "30 10 * * *" # 16:00 India time; change to suit
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AUDIT_SCRIPT: skills/repo-security-audit/repo_audit.py
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0 # full history, so old secrets are found
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Install scanners
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.30.1
+          go install github.com/google/osv-scanner/v2/cmd/osv-scanner@v2.8.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Audit
+        run: python3 "$AUDIT_SCRIPT" . --report audit-report.md
+      - name: Show the report
+        if: always()
+        run: cat audit-report.md >> "$GITHUB_STEP_SUMMARY"

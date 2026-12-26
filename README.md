@@ -1,6 +1,10 @@
-# Awesome Product Building — Cursor Rules
+# Agent Skills and Rules
 
-Canonical Cursor rule books for shipping products with AI coding agents. Install or symlink `.cursor/rules/` into a project (or copy the lean set you need).
+Skills and rule books for AI coding agents (Claude Code, Antigravity, Grok Build / Cursor). Install or symlink `.cursor/rules/` into a project (or copy the lean set you need).
+
+## Security audit
+
+[`skills/repo-security-audit`](skills/repo-security-audit/SKILL.md) audits any git repository and can run it daily, on your machine or in GitHub Actions.
 
 ## The 8 rule books
 
